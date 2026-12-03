@@ -1,0 +1,367 @@
+{
+  "rules": [
+    {
+      "id": 2001,
+      "name": "SSH root login accepted",
+      "severity": "High",
+      "description": "Root logged in over SSH.",
+      "process": [
+        "sshd",
+        "sshd-session",
+        "sshd-auth"
+      ],
+      "regex": "Accepted \\S+ for root from (?P<ip>\\S+)"
+    },
+    {
+      "id": 2002,
+      "name": "SSH invalid-user probing",
+      "severity": "High",
+      "description": "Many login attempts with non-existent users.",
+      "process": [
+        "sshd",
+        "sshd-session",
+        "sshd-auth"
+      ],
+      "regex": "Invalid user (?P<user>.*?) from (?P<ip>\\S+)",
+      "threshold": {
+        "count": 5,
+        "window_minutes": 10,
+        "group_by": "ip"
+      }
+    },
+    {
+      "id": 2003,
+      "name": "SSH too many authentication failures",
+      "severity": "Medium",
+      "description": "A client was disconnected for repeated failures.",
+      "process": [
+        "sshd",
+        "sshd-session",
+        "sshd-auth"
+      ],
+      "regex": "Too many authentication failures|maximum authentication attempts exceeded"
+    },
+    {
+      "id": 2004,
+      "name": "SSH publickey login for root",
+      "severity": "High",
+      "description": "Root authenticated with a key.",
+      "process": [
+        "sshd",
+        "sshd-session",
+        "sshd-auth"
+      ],
+      "regex": "Accepted publickey for root from (?P<ip>\\S+)"
+    },
+    {
+      "id": 2010,
+      "name": "Sudo password failures",
+      "severity": "Medium",
+      "description": "Incorrect sudo password entered.",
+      "process": [
+        "sudo"
+      ],
+      "regex": "(?P<user>\\S+) : \\d+ incorrect password attempts?"
+    },
+    {
+      "id": 2011,
+      "name": "Sudo used to open a shell",
+      "severity": "Medium",
+      "description": "A user started a root shell through sudo.",
+      "process": [
+        "sudo"
+      ],
+      "regex": "^(?P<user>\\S+) : .*COMMAND=(?:/usr)?/bin/(?:ba|da|z|k)?sh\\b"
+    },
+    {
+      "id": 2012,
+      "name": "User not in sudoers",
+      "severity": "High",
+      "description": "A user tried sudo without permission.",
+      "process": [
+        "sudo"
+      ],
+      "regex": "(?P<user>\\S+) is not in the sudoers file"
+    },
+    {
+      "id": 2013,
+      "name": "Failed su attempt",
+      "severity": "Medium",
+      "description": "Switching user failed.",
+      "process": [
+        "su"
+      ],
+      "regex": "FAILED SU \\(to (?P<user>\\S+)\\)"
+    },
+    {
+      "id": 2014,
+      "name": "su session opened for root",
+      "severity": "Low",
+      "description": "Someone became root with su.",
+      "process": [
+        "su"
+      ],
+      "regex": "session opened for user root",
+      "alert": false,
+      "status": "Info"
+    },
+    {
+      "id": 2015,
+      "name": "pkexec executed a command as root",
+      "severity": "Medium",
+      "description": "Polkit launched a privileged command.",
+      "process": [
+        "pkexec"
+      ],
+      "regex": "(?P<user>\\S+): Executing command \\[USER=root\\]"
+    },
+    {
+      "id": 2020,
+      "name": "Account password changed",
+      "severity": "Medium",
+      "description": "Verify the change was authorized.",
+      "process": [
+        "passwd",
+        "chpasswd"
+      ],
+      "regex": "password (?:changed for|for '?)(?P<user>[\\w.-]+)"
+    },
+    {
+      "id": 2021,
+      "name": "User account deleted",
+      "severity": "Medium",
+      "description": "A local account was removed.",
+      "process": [
+        "userdel"
+      ],
+      "regex": "delete user '(?P<user>[^']+)'"
+    },
+    {
+      "id": 2022,
+      "name": "User added to an admin group",
+      "severity": "High",
+      "description": "An account gained administrative rights.",
+      "process": [
+        "usermod",
+        "gpasswd",
+        "useradd"
+      ],
+      "regex": "add '(?P<user>[^']+)' to (?:shadow )?group '(?:sudo|root|adm|wheel)'"
+    },
+    {
+      "id": 2023,
+      "name": "Crontab modified",
+      "severity": "Medium",
+      "description": "Scheduled jobs changed (common persistence).",
+      "process": [
+        "crontab"
+      ],
+      "regex": "\\((?P<user>[^)]+)\\) (?:REPLACE|DELETE)"
+    },
+    {
+      "id": 2030,
+      "name": "Security service stopped",
+      "severity": "High",
+      "description": "A firewall or security tool was stopped.",
+      "process": [
+        "systemd"
+      ],
+      "regex": "Stopped .*(?:ufw|fail2ban|auditd|wazuh|apparmor|suricata)"
+    },
+    {
+      "id": 2031,
+      "name": "Journal corruption",
+      "severity": "Medium",
+      "description": "Possible log damage or tampering.",
+      "process": [
+        "systemd-journald"
+      ],
+      "regex": "corrupted or uncleanly shut down|file corrupt"
+    },
+    {
+      "id": 2040,
+      "name": "Firewall port scan or flood",
+      "severity": "Medium",
+      "description": "Many blocked packets from one source.",
+      "process": [
+        "kernel"
+      ],
+      "regex": "\\[UFW BLOCK\\].*?SRC=(?P<ip>[\\d.]+)",
+      "threshold": {
+        "count": 20,
+        "window_minutes": 5,
+        "group_by": "ip"
+      }
+    },
+    {
+      "id": 2041,
+      "name": "Network interface in promiscuous mode",
+      "severity": "Low",
+      "description": "Possible packet sniffing.",
+      "process": [
+        "kernel"
+      ],
+      "regex": "entered promiscuous mode",
+      "alert": false,
+      "status": "Info"
+    },
+    {
+      "id": 2042,
+      "name": "New USB device",
+      "severity": "Low",
+      "description": "A USB device was plugged in.",
+      "process": [
+        "kernel"
+      ],
+      "regex": "New USB device found",
+      "alert": false,
+      "status": "Info"
+    },
+    {
+      "id": 2043,
+      "name": "Unsigned kernel module",
+      "severity": "Medium",
+      "description": "Module verification failed.",
+      "process": [
+        "kernel"
+      ],
+      "regex": "module verification failed|loading out-of-tree module taints"
+    },
+    {
+      "id": 2044,
+      "name": "Process killed by out-of-memory",
+      "severity": "Medium",
+      "description": "Possible resource-exhaustion attack.",
+      "process": [
+        "kernel"
+      ],
+      "regex": "Out of memory: Killed process"
+    },
+    {
+      "id": 2045,
+      "name": "Program crash (segfault)",
+      "severity": "Low",
+      "description": "Possible exploit attempt or faulty software.",
+      "process": [
+        "kernel"
+      ],
+      "regex": "segfault at",
+      "threshold": {
+        "count": 3,
+        "window_minutes": 10,
+        "group_by": "all"
+      },
+      "alert": false,
+      "status": "Info"
+    },
+    {
+      "id": 2050,
+      "name": "Sudo command executed",
+      "severity": "Low",
+      "description": "Privileged command run through sudo.",
+      "process": [
+        "sudo"
+      ],
+      "regex": "^(?P<user>\\S+) : .*COMMAND=",
+      "alert": false,
+      "status": "Executed"
+    },
+    {
+      "id": 2051,
+      "name": "SSH pre-auth connection closed",
+      "severity": "Low",
+      "description": "Client dropped before logging in.",
+      "process": [
+        "sshd",
+        "sshd-session",
+        "sshd-auth"
+      ],
+      "regex": "Connection closed by (?:authenticating user \\S+ |invalid user \\S+ )?(?P<ip>\\d{1,3}(?:\\.\\d{1,3}){3})",
+      "alert": false,
+      "status": "Info"
+    },
+    {
+      "id": 2052,
+      "name": "Service failed to start",
+      "severity": "Low",
+      "description": "A systemd unit could not start.",
+      "process": [
+        "systemd"
+      ],
+      "regex": "Failed to start (?P<user>.+)\\.$",
+      "alert": false,
+      "status": "Failed"
+    },
+    {
+      "id": 2053,
+      "name": "AppArmor denied an action",
+      "severity": "Medium",
+      "description": "A confined program was blocked.",
+      "process": [
+        "kernel"
+      ],
+      "regex": "apparmor=\"DENIED\"",
+      "alert": true,
+      "status": "Blocked"
+    },
+    {
+      "id": 2054,
+      "name": "Fail2ban banned an IP",
+      "severity": "Low",
+      "description": "Fail2ban blocked an attacker.",
+      "process": [
+        "fail2ban-server"
+      ],
+      "regex": "\\] Ban (?P<ip>\\S+)",
+      "alert": false,
+      "status": "Blocked"
+    },
+    {
+      "id": 2055,
+      "name": "Hostname changed",
+      "severity": "Medium",
+      "description": "The system hostname was changed.",
+      "process": [
+        "systemd-hostnamed"
+      ],
+      "regex": "Hostname set to <(?P<user>[^>]+)>",
+      "alert": true,
+      "status": "Detected"
+    },
+    {
+      "id": 2056,
+      "name": "System clock changed",
+      "severity": "Medium",
+      "description": "Time jumps can hide activity.",
+      "process": [
+        "systemd"
+      ],
+      "regex": "Time has been changed",
+      "alert": true,
+      "status": "Detected"
+    },
+    {
+      "id": 2057,
+      "name": "PAM authentication failures",
+      "severity": "Medium",
+      "description": "Repeated login failures for one account.",
+      "process": [
+        "login",
+        "sshd",
+        "sshd-session",
+        "su",
+        "sudo",
+        "gdm-password",
+        "lightdm"
+      ],
+      "regex": "authentication failure;.* user=(?P<user>\\S+)",
+      "alert": true,
+      "status": "Failed",
+      "threshold": {
+        "count": 5,
+        "window_minutes": 10,
+        "group_by": "user"
+      }
+    }
+  ]
+}
